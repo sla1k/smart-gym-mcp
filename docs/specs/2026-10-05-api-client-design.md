@@ -352,3 +352,31 @@ Dead Hang to an existing routine, change Dead Hang's sets and note — each "App
 on the server and confirmed on the iPhone (custom image shown). A custom exercise created in
 the app and used in no routine (`ZZ-F8 Fresh`, absent from `history/all/`) resolved through
 `allCustomExercises` into `ZZ-F8-FRESH`; iPhone confirmed.
+
+## 12. Supersets (captured 2026-12-21, app 8.0.3)
+
+A superset is not a group on the server. Each routine exercise has a "Superset with next
+exercise" switch, stored in its `mode`; a superset is a run of exercises linked this way.
+
+| `mode` | HIIT (duration based) | Linked to the next exercise |
+|---|---|---|
+| 0 | no | no |
+| 1 | no | yes (superset) |
+| 2 | yes | no |
+| 3 | yes | yes (the app calls it a circuit) |
+
+| Fact | Evidence (fixture) |
+|---|---|
+| A→B→C is `mode` 1 on A and B; the last member carries no link | `update_superset_link` |
+| Create: `routine/add/` with `"mode": 1` on the linked exercise; the app leaves `mode` out of the others | `add_routine_superset` |
+| Link, unlink and HIIT: `routine/update/` with `updateExercises=[{"mode":<0-3>,"exerciseID":<id>}]` (both ints). One `mode` holds both switches, so changing the link must keep the HIIT half | `update_superset_link`, `update_superset_unlink_circuit` |
+| Reads carry `mode` and `superset` with the same value (all 813 exercises of the account, only 0–3); the app never sends `superset` | `routine_single_superset` |
+| The link stays with its exercise, not with the pair: after a reorder the app sends only `exercisesOrder`, and the linked exercise is now in a superset with whatever follows it | `update_superset_reorder` |
+
+The last row is what an edit has to watch: removing, moving or inserting an exercise right
+after a linked one silently makes a different superset.
+
+The app has no rest between the members of a superset; an optional rest goes on the last one.
+
+Not captured: the app removing the exercise after a linked one, and a link on the last exercise
+of a section.

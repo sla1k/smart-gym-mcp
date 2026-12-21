@@ -17,7 +17,7 @@ Each fact lives in one place:
 | Doc | Holds |
 |---|---|
 | `DESIGN.md` (this file) | status, architecture invariants, decisions |
-| [API-client spec](docs/specs/2026-10-05-api-client-design.md) | wire protocol and verified server behaviour (§3, §4, §10, §11), modules (§5), tool surface (§6), safety and errors (§7), tests, live checks and captures (§8, §9) |
+| [API-client spec](docs/specs/2026-10-05-api-client-design.md) | wire protocol and verified server behaviour (§3, §4, §10–§12), modules (§5), tool surface (§6), safety and errors (§7), tests, live checks and captures (§8, §9) |
 | [`FEATURES.md`](FEATURES.md) | backlog: what is not built yet |
 | [`AGENTS.md`](AGENTS.md) | working rules, branches, releases, commands |
 
@@ -38,7 +38,8 @@ Verified against SmartGym **8.0.3** (`config.VERIFIED_APP_VERSION`).
 They live in the API-client spec, each with its evidence and fixture:
 §3 wire protocol · §4 Phase 0 results S1–S7 (auth, edit wire format, round trip, read
 coverage, Mac coexistence, minimal create) and later findings (null workouts, unset days,
-empty goal) · §10.1 / §10.3 sections and in-place moves · §11 custom exercises.
+empty goal) · §10.1 / §10.3 sections and in-place moves · §11 custom exercises ·
+§12 supersets.
 
 ## Architecture invariants
 

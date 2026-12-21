@@ -1,0 +1,180 @@
+{
+  "method": "GET",
+  "path": "/v1.1/routine/single/3775651/",
+  "query": {},
+  "form": {},
+  "response": {
+    "routines": [
+      {
+        "identifier": "3775651",
+        "uniqueHashID": "26122138656943",
+        "days": "0001",
+        "reference": "3",
+        "number": "41",
+        "goal": "Strength",
+        "dateCreated": "2026-12-20 23:00:00",
+        "name": "ZZ-SS",
+        "note": "",
+        "stretch": "",
+        "tags": "",
+        "dateRemoved": null,
+        "dateArchived": null,
+        "dateToRenew": null,
+        "userID": "1",
+        "premadeWorkoutID": null,
+        "migratedSets": "1",
+        "dateLastUpdatedByAI": null,
+        "source": "cloud",
+        "exercises": [
+          {
+            "id": "211",
+            "name": "Bench Press",
+            "type": "0",
+            "isCustom": "0",
+            "category": "11",
+            "firstImage": "bchprbb1",
+            "secondImage": "bchprbb2",
+            "thirdImage": "",
+            "identifier": "34962195",
+            "uniqueHashID": "26122111064427",
+            "idx": "1",
+            "pause": "0",
+            "note": null,
+            "dateAdded": "2026-12-21 10:08:37",
+            "dateRemoved": null,
+            "mode": "0",
+            "superset": "0",
+            "routineID": "3775651",
+            "listGroup": "0",
+            "sets": [
+              {
+                "identifier": "153994260",
+                "uniqueHashID": "26122110139826",
+                "serverID": "153994260",
+                "firstValue": "1",
+                "secondValue": "10",
+                "thirdValue": "0",
+                "type": "0",
+                "index": "0",
+                "dateAdded": "2026-12-21 10:07:07",
+                "dateRemoved": null,
+                "dateLogged": null
+              }
+            ]
+          },
+          {
+            "id": "409",
+            "name": "Squat Hold Calf Raise",
+            "type": "1",
+            "isCustom": "0",
+            "category": "10",
+            "firstImage": "0409-1",
+            "secondImage": "0409-2",
+            "thirdImage": "",
+            "identifier": "34962196",
+            "uniqueHashID": "26122111072103",
+            "idx": "0",
+            "pause": "0",
+            "note": null,
+            "dateAdded": "2026-12-21 10:08:37",
+            "dateRemoved": null,
+            "mode": "1",
+            "superset": "1",
+            "routineID": "3775651",
+            "listGroup": "0",
+            "sets": [
+              {
+                "identifier": "153994261",
+                "uniqueHashID": "26122196384229",
+                "serverID": "153994261",
+                "firstValue": "1",
+                "secondValue": "10",
+                "thirdValue": "0",
+                "type": "0",
+                "index": "0",
+                "dateAdded": "2026-12-21 10:07:31",
+                "dateRemoved": null,
+                "dateLogged": null
+              }
+            ]
+          },
+          {
+            "id": "193",
+            "name": "Cable Fly",
+            "type": "0",
+            "isCustom": "0",
+            "category": "11",
+            "firstImage": "flycbbch1",
+            "secondImage": "flycbbch2",
+            "thirdImage": "",
+            "identifier": "34962197",
+            "uniqueHashID": "26122111073480",
+            "idx": "2",
+            "pause": "0",
+            "note": null,
+            "dateAdded": "2026-12-21 10:08:37",
+            "dateRemoved": null,
+            "mode": "3",
+            "superset": "3",
+            "routineID": "3775651",
+            "listGroup": "0",
+            "sets": [
+              {
+                "identifier": "153994262",
+                "uniqueHashID": "26122146636864",
+                "serverID": "153994262",
+                "firstValue": "1",
+                "secondValue": "10",
+                "thirdValue": "0",
+                "type": "0",
+                "index": "0",
+                "dateAdded": "2026-12-21 10:07:53",
+                "dateRemoved": null,
+                "dateLogged": null
+              }
+            ]
+          },
+          {
+            "id": "29",
+            "name": "Wrist Curl",
+            "type": "0",
+            "isCustom": "0",
+            "category": "3",
+            "firstImage": "curlw1",
+            "secondImage": "curlw2",
+            "thirdImage": "",
+            "identifier": "34962198",
+            "uniqueHashID": "26122111081746",
+            "idx": "3",
+            "pause": "0",
+            "note": null,
+            "dateAdded": "2026-12-21 10:08:37",
+            "dateRemoved": null,
+            "mode": "0",
+            "superset": "0",
+            "routineID": "3775651",
+            "listGroup": "0",
+            "sets": [
+              {
+                "identifier": "153994263",
+                "uniqueHashID": "26122145879216",
+                "serverID": "153994263",
+                "firstValue": "1",
+                "secondValue": "0",
+                "thirdValue": "0",
+                "type": "0",
+                "index": "0",
+                "dateAdded": "2026-12-21 10:08:27",
+                "dateRemoved": null,
+                "dateLogged": null
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "code": "SUCCESS",
+    "lastModified": "2026-12-21 10:14:44",
+    "hasMore": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/v1.1/routine/update/",
+  "query": {},
+  "form": {
+    "routineID": "3775651",
+    "appVersion": "8.0.3",
+    "authID": "1",
+    "goal": "Strength",
+    "requestDate": "2026-12-21T10:11:44",
+    "timezone": "Europe/Madrid",
+    "exercisesOrder": "34962196:0,34962195:1"
+  },
+  "response": {
+    "code": "SUCCESS",
+    "routineID": "3775651"
+  }
+}
