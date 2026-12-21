@@ -63,6 +63,7 @@ class RoutineExercise(BaseModel):
     rest_seconds: int
     note: str | None
     superset_with_next: bool
+    hiit: bool
     removed: bool
     template_sets: list[TemplateSet]
     logged_sets: list[LoggedSet]
@@ -165,14 +166,15 @@ def _section(raw: Mapping[str, Any]) -> Section:
     return SECTION_BY_LIST_GROUP[group]
 
 
-def _superset_with_next(raw: Mapping[str, Any]) -> bool:
+def _mode(raw: Mapping[str, Any]) -> int:
     mode = _int(raw, "mode")
     if mode not in (0, 1, 2, 3):
         raise ApiPayloadError(f"API field 'mode' = {mode!r} is not a known exercise mode.")
-    return mode in (1, 3)
+    return mode
 
 
 def _parse_exercise(raw: Mapping[str, Any]) -> RoutineExercise:
+    mode = _mode(raw)
     template: list[TemplateSet] = []
     logged: list[LoggedSet] = []
     for s in raw.get("sets") or []:
@@ -207,7 +209,8 @@ def _parse_exercise(raw: Mapping[str, Any]) -> RoutineExercise:
         index=_int(raw, "idx"),
         rest_seconds=_int_value("pause", raw.get("pause") or 0),
         note=_text(raw.get("note")),
-        superset_with_next=_superset_with_next(raw),
+        superset_with_next=mode in (1, 3),
+        hiit=mode in (2, 3),
         removed=_present(raw.get("dateRemoved")),
         template_sets=sorted(template, key=lambda s: s.index),
         logged_sets=sorted(logged, key=lambda s: (s.logged_at, s.index)),

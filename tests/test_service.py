@@ -437,6 +437,17 @@ def test_create_sends_sections_and_verifies(tmp_path: Path) -> None:
     assert [(c.identifier, c.name) for c in result.created] == [(3000009, "ZZ-New")]
 
 
+def test_create_rejects_a_superset_with_nothing_after_it(tmp_path: Path) -> None:
+    client = account_client({HISTORY: _account(BEFORE)})
+    linked = ExerciseSpec(exercise="Plank", superset_with_next=True)
+    spec = RoutineSpec(
+        name="ZZ-New", goal="G", warmup=[linked], exercises=[ExerciseSpec(exercise="Plank")]
+    )
+    with pytest.raises(DiffError, match="ZZ-New / warmup: 'Plank' is last in warmup"):
+        _service(client, tmp_path).create([spec], dry_run=False)
+    assert client.sent == []
+
+
 def _created_with_days(server_days: str) -> dict[str, Any]:
     created = _raw_routine(
         _raw_ex(902, 20, 0, 0, [(903, 10, 0)], pause="0"),

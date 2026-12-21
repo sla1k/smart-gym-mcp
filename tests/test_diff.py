@@ -442,7 +442,10 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
                 exercise="Plank", rest_seconds=30, note="slow", sets=[SetSpec(reps=45.0004)]
             )
         ],
-        exercises=[ExerciseSpec(exercise="Push Up")],
+        exercises=[
+            ExerciseSpec(exercise="Push Up", superset_with_next=True),
+            ExerciseSpec(exercise="Plank"),
+        ],
     )
     resolutions = [CATALOG.resolve(ex.exercise) for _, ex in routine_entries(spec)]
 
@@ -463,6 +466,14 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
             ),
             ExerciseView(
                 catalog_id=194,
+                section="main",
+                rest_seconds=0,
+                note=None,
+                sets=[(10.0, 0.0)],
+                superset_with_next=True,
+            ),
+            ExerciseView(
+                catalog_id=20,
                 section="main",
                 rest_seconds=0,
                 note=None,
@@ -500,6 +511,8 @@ def _superset(*linked: int) -> Routine:
 
 
 PLANK = DesiredExercise(exercise="Plank")
+LINK_12 = DesiredExercise(exercise_id=12, superset_with_next=True)
+UNLINK_11 = DesiredExercise(exercise_id=11, superset_with_next=False)
 
 
 @pytest.mark.parametrize(
@@ -551,3 +564,52 @@ def test_middle_of_a_three_exercise_superset_cannot_be_removed() -> None:
 def test_a_link_to_nothing_does_not_block_other_edits() -> None:
     change = diff_routine(_superset(13), DesiredRoutine(main=by_id(12, 11, 13)), CATALOG)
     assert change.final_order == kept(10, 12, 11, 13, 14)
+
+
+def test_linking_and_unlinking_are_field_changes_and_expected() -> None:
+    desired = DesiredRoutine(main=[UNLINK_11, LINK_12, *by_id(13)])
+    change = diff_routine(_superset(11), desired, CATALOG)
+    assert [
+        (u.identifier, c.field, c.old, c.new) for u in change.updated for c in u.changes
+    ] == [
+        (11, "superset_with_next", "true", "false"),
+        (12, "superset_with_next", "false", "true"),
+    ]
+    assert [e.superset_with_next for e in change.expected.exercises] == [
+        False, False, True, False, False
+    ]  # fmt: skip
+
+
+def test_asking_for_the_link_an_exercise_has_changes_nothing() -> None:
+    desired = DesiredRoutine(main=[*by_id(11), LINK_12, *by_id(13)])
+    assert _sends_nothing(diff_routine(_superset(12), desired, CATALOG), _superset(12))
+
+
+@pytest.mark.parametrize("linked", [True, False])
+def test_saying_what_happens_to_the_superset_allows_the_edit(linked: bool) -> None:
+    want = DesiredExercise(exercise_id=11, superset_with_next=linked)
+    change = diff_routine(_superset(11), DesiredRoutine(main=[want, *by_id(13)]), CATALOG)
+    assert [r.identifier for r in change.removed] == [12]
+    assert change.expected.exercises[1].superset_with_next is linked
+
+
+def test_new_exercise_can_start_a_superset() -> None:
+    new = DesiredExercise(exercise="Plank", superset_with_next=True)
+    change = diff_routine(_routine(), DesiredRoutine(main=[new, *by_id(11, 12, 13)]), CATALOG)
+    assert change.added[0].superset_with_next
+    assert change.expected.exercises[1].superset_with_next
+
+
+@pytest.mark.parametrize(
+    "last",
+    [
+        DesiredExercise(exercise_id=13, superset_with_next=True),
+        DesiredExercise(exercise="Plank", superset_with_next=True),
+    ],
+    ids=["existing", "new"],
+)
+def test_last_exercise_of_a_section_has_nothing_to_superset_with(
+    last: DesiredExercise,
+) -> None:
+    with pytest.raises(DiffError, match="last in main"):
+        diff_routine(_routine(), DesiredRoutine(main=[*by_id(11, 12), last]), CATALOG)

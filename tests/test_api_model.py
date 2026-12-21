@@ -122,18 +122,19 @@ def _superset_raw() -> dict[str, Any]:
 
 def test_superset_link_is_read_from_mode() -> None:
     routine = parse_routine(_superset_raw())
-    assert [(e.name, e.superset_with_next) for e in routine.active_exercises()] == [
-        ("Squat Hold Calf Raise", True),  # mode 1
-        ("Bench Press", False),  # 0
-        ("Cable Fly", True),  # 3 = HIIT + linked
-        ("Wrist Curl", False),
+    assert [(e.name, e.superset_with_next, e.hiit) for e in routine.active_exercises()] == [
+        ("Squat Hold Calf Raise", True, False),  # mode 1
+        ("Bench Press", False, False),  # 0
+        ("Cable Fly", True, True),  # 3
+        ("Wrist Curl", False, False),
     ]
 
 
 def test_hiit_alone_is_no_superset() -> None:
     raw = _superset_raw()
     raw["exercises"][0]["mode"] = "2"
-    assert not parse_routine(raw).exercises[0].superset_with_next
+    exercise = parse_routine(raw).exercises[0]
+    assert exercise.hiit and not exercise.superset_with_next
 
 
 def test_unknown_mode_is_rejected_naming_the_value() -> None:

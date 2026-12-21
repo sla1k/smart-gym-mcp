@@ -67,6 +67,15 @@ TemplateSets = Annotated[
 ]
 
 
+SupersetWithNext = Annotated[
+    bool,
+    Field(
+        description="true = do this exercise in a superset with the one after it in the "
+        "section, false = don't"
+    ),
+]
+
+
 class ExerciseSpec(BaseModel):
     exercise: str = Field(
         description="Catalog exercise name (fuzzy-matched) or a numeric catalog id"
@@ -76,6 +85,7 @@ class ExerciseSpec(BaseModel):
     sets: TemplateSets | None = Field(
         default=None, description="Omitted = one default set (flagged in the dry run)"
     )
+    superset_with_next: SupersetWithNext = False
 
 
 class RoutineSpec(BaseModel):
@@ -101,6 +111,7 @@ class DesiredExercise(BaseModel):
         default=None,
         description="Omitted = kept (existing exercise) or one default set (new exercise)",
     )
+    superset_with_next: SupersetWithNext | None = None
 
     @model_validator(mode="after")
     def _one_reference(self) -> DesiredExercise:

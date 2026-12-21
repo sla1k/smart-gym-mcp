@@ -32,6 +32,7 @@ from .inputs import (
     Goal,
     RestSeconds,
     RoutineSpec,
+    SupersetWithNext,
     TemplateSets,
 )
 from .lookups import find_routine
@@ -93,6 +94,8 @@ allowed) or its id from smartgym_list_routines; an ambiguous name is refused.
 fuzzy-matched deterministically) or catalog ids.
 - Template sets are [{reps, weight_kg}], weight_kg 0.0 = bodyweight; omitted sets become \
 one 1x10 set, flagged in the plan. Logged workout history is never changed.
+- A superset is superset_with_next=true on every member but the last (A+B+C: on A and B). \
+The app skips rest inside a superset, so put its rest_seconds on the last member.
 - When a write's outcome is unknown, re-read the routine before retrying it.
 - If calls fail on credentials, smartgym_health says what to fix.
 """
@@ -332,13 +335,14 @@ async def smartgym_add_exercise(
     rest_seconds: RestSeconds | None = None,
     note: str | None = None,
     sets: TemplateSets | None = None,
+    superset_with_next: SupersetWithNext | None = None,
     dry_run: bool = True,
 ) -> EditResult:
     """Add a catalog exercise (built-in or custom) to a routine section (warmup / main /
     cooldown).
 
     `position` counts within the section (0 = first; omitted = last). Optional rest,
-    note and template sets.
+    note, template sets and superset with the exercise after it.
     """
     return await _run(
         ctx,
@@ -352,6 +356,7 @@ async def smartgym_add_exercise(
                 rest_seconds=rest_seconds,
                 note=note,
                 sets=sets,
+                superset_with_next=superset_with_next,
             ),
             dry_run=dry_run,
         ),
@@ -427,9 +432,11 @@ async def smartgym_update_exercise(
     rest_seconds: RestSeconds | None = None,
     note: str | None = None,
     sets: TemplateSets | None = None,
+    superset_with_next: SupersetWithNext | None = None,
     dry_run: bool = True,
 ) -> EditResult:
-    """Change an exercise's rest time, note ("" clears) or template sets.
+    """Change an exercise's rest time, note ("" clears), template sets or superset with the
+    exercise after it.
 
     `sets` is the FULL planned list [{reps, weight_kg}] — sets beyond it are removed,
     extra ones added.
@@ -439,7 +446,12 @@ async def smartgym_update_exercise(
         lambda services: services.service.edit_exercise(
             exercise_id,
             lambda r: builders.update_exercise(
-                r, exercise_id, rest_seconds=rest_seconds, note=note, sets=sets
+                r,
+                exercise_id,
+                rest_seconds=rest_seconds,
+                note=note,
+                sets=sets,
+                superset_with_next=superset_with_next,
             ),
             dry_run=dry_run,
         ),
@@ -462,7 +474,7 @@ async def smartgym_apply_routine(
     """Rewrite a routine in one go (e.g. "week 2 of FB-A").
 
     Each section you pass is the complete ordered list for that section: existing
-    exercises by exercise_id (optionally with new rest/note/sets), new ones by catalog
+    exercises by exercise_id (optionally with new rest/note/sets/superset), new ones by catalog
     name (built-in or custom). An existing exercise listed under another section moves
     there; one you leave out of a passed section is removed. Omitted sections stay as they
     are.

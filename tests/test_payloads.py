@@ -709,3 +709,70 @@ def test_app_add_at_top_of_main_matches_capture() -> None:
     assert [{k: v for k, v in s.items() if k not in strip} for s in our_ex["sets"]] == [
         {k: v for k, v in s.items() if k not in strip} for s in app_ex["sets"]
     ]
+
+
+# Captured on ZZ-SS (spec §12).
+BP, SQ, CF, WC = 34962195, 34962196, 34962197, 34962198
+
+
+def _ss(*linked: int, hiit: int | None = None) -> Routine:
+    names = {BP: "Bench Press", SQ: "Squat Hold Calf Raise", CF: "Cable Fly", WC: "Wrist Curl"}
+    exercises = [
+        routine_exercise(
+            i, name=name, index=idx, superset_with_next=i in linked, hiit=i == hiit
+        )
+        for idx, (i, name) in enumerate(names.items())
+    ]
+    routine = _routine(*exercises, name="ZZ-SS", days=None, goal="Strength")
+    return routine.model_copy(update={"identifier": 3775651})
+
+
+def _link(ident: int, linked: bool) -> DesiredExercise:
+    return DesiredExercise(exercise_id=ident, superset_with_next=linked)
+
+
+def test_extending_a_superset_matches_capture() -> None:
+    _, requests = _encode(_ss(BP), _main(BP, _link(SQ, True), CF, WC))
+    assert list(requests) == [UPDATE]
+    assert _norm(requests[UPDATE]) == app_form("update_superset_link")
+
+
+def test_unlinking_and_linking_a_hiit_exercise_match_capture() -> None:
+    current = _ss(BP, SQ, hiit=CF)
+    _, requests = _encode(current, _main(_link(BP, False), SQ, _link(CF, True), WC))
+    ours, app = _norm(requests[UPDATE]), app_form("update_superset_unlink_circuit")
+    for form in (ours, app):
+        form["updateExercises"].sort(key=lambda e: e["exerciseID"])
+    assert ours == app
+
+
+def test_unlinking_a_circuit_keeps_it_hiit() -> None:
+    _, requests = _encode(_ss(CF, hiit=CF), _main(BP, SQ, _link(CF, False), WC))
+    assert _norm(requests[UPDATE])["updateExercises"] == [{"mode": 2, "exerciseID": CF}]
+
+
+def test_link_and_rest_merge_into_one_entry() -> None:
+    want = DesiredExercise(exercise_id=BP, superset_with_next=True, rest_seconds=0)
+    _, requests = _encode(_ss(), _main(want, SQ, CF, WC))
+    assert _norm(requests[UPDATE])["updateExercises"] == [
+        {"pause": "0", "mode": 1, "exerciseID": BP}
+    ]
+
+
+def test_new_exercises_carry_their_superset_link_as_captured() -> None:
+    (app_routine,) = app_form("add_routine_superset")["routines"]
+    app_modes = [e.get("mode", 0) for e in app_routine["exercises"]]
+    spec = RoutineSpec(
+        name="ZZ-SS",
+        goal="Strength",
+        exercises=[
+            ExerciseSpec(exercise=e["name"], superset_with_next=mode == 1)
+            for e, mode in zip(app_routine["exercises"], app_modes, strict=True)
+        ],
+    )
+    p = new_routine_payload(spec, [PUSH_UP] * 4, number=1, now=NOW, mint=_counter())
+    assert [e["mode"] for e in p["exercises"]] == app_modes == [1, 0, 0, 0]
+
+    new = DesiredExercise(exercise="Plank", superset_with_next=True)
+    _, requests = _encode(_ss(), _main(new, BP, SQ, CF, WC))
+    assert _norm(requests[UPDATE])["exercises"][0]["mode"] == 1

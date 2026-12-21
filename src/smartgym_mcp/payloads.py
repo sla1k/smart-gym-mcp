@@ -3,7 +3,7 @@
 Shapes mirror the app's own captured requests (2026-10-05, v8.0.3; fixtures in
 tests/fixtures/api/). New objects carry only a client `uniqueHashID`; the
 server assigns identifiers and returns the mapping. Edits go to two endpoints:
-`routine/update/` (routine fields, rest, section moves, added and removed exercises,
+`routine/update/` (routine fields, rest, supersets, section moves, added and removed exercises,
 order) and `routine/updateExercise/` (exercise notes and template sets). An order
 change rides in the same `routine/update/` as the adds it accompanies, as the app
 does (spec §10.3, S7): `exercisesOrder` lists the kept exercises at their final
@@ -60,6 +60,10 @@ def _set_payload(index: int, s: SetSpec, *, hashid: int, added: str) -> dict[str
     }
 
 
+def _mode(*, superset_with_next: bool, hiit: bool) -> int:
+    return int(superset_with_next) + 2 * int(hiit)
+
+
 def exercise_payload(
     cat: CatalogExercise,
     *,
@@ -68,6 +72,7 @@ def exercise_payload(
     rest_seconds: int,
     note: str | None,
     sets: Sequence[SetSpec],
+    superset_with_next: bool,
     now: datetime,
     mint: Mint,
     routine_identifier: int | None = None,
@@ -89,7 +94,7 @@ def exercise_payload(
         "requiresBands": _BAND_EQUIPMENT_ID in cat.equipment_ids,
         "isSingleWeight": cat.single_weight,
         "listGroup": LIST_GROUP_BY_SECTION[section],
-        "mode": 0,
+        "mode": _mode(superset_with_next=superset_with_next, hiit=False),
         "totalSets": len(sets),
         "totalRealSets": len(sets),
         "firstImage": first,
@@ -158,6 +163,7 @@ def new_routine_payload(
                 rest_seconds=ex_spec.rest_seconds or 0,
                 note=ex_spec.note,
                 sets=ex_spec.sets or [DEFAULT_SET],
+                superset_with_next=ex_spec.superset_with_next,
                 now=now,
                 mint=mint,
             )
@@ -186,11 +192,13 @@ def _routine_base(change: ChangeSet, current: Routine, timezone: str) -> dict[st
     return form
 
 
-def _update_entry(u: ExerciseUpdate) -> dict[str, Any] | None:
+def _update_entry(u: ExerciseUpdate, *, hiit: bool) -> dict[str, Any] | None:
     entry: dict[str, Any] = {}
     for c in u.changes:
         if c.field == "rest_seconds":
             entry["pause"] = c.new
+        elif c.field == "superset_with_next":
+            entry["mode"] = _mode(superset_with_next=c.new == "true", hiit=hiit)
     if u.new_section is not None:
         entry["listGroup"] = str(LIST_GROUP_BY_SECTION[u.new_section])
     if not entry:
@@ -205,7 +213,12 @@ def _structure(
     form = _routine_base(change, current, timezone)
     for c in change.routine_changes:
         form[c.field] = c.new or ""
-    entries = [e for e in (_update_entry(u) for u in change.updated) if e is not None]
+    hiit = {e.identifier: e.hiit for e in current.exercises}
+    entries = [
+        entry
+        for u in change.updated
+        if (entry := _update_entry(u, hiit=hiit[u.identifier])) is not None
+    ]
     if entries:
         form["updateExercises"] = _json(entries)
     if change.removed:
@@ -220,6 +233,7 @@ def _structure(
                     rest_seconds=a.rest_seconds,
                     note=a.note,
                     sets=a.sets,
+                    superset_with_next=a.superset_with_next,
                     now=now,
                     mint=mint,
                     routine_identifier=current.identifier,
