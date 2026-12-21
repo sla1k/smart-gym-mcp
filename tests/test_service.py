@@ -184,6 +184,19 @@ def test_server_losing_a_superset_is_a_verify_error(tmp_path: Path) -> None:
         _service(client, tmp_path).edit("ZZ-Svc", lambda _r: desired, dry_run=False)
 
 
+def test_server_losing_hiit_on_an_unlink_is_a_verify_error(tmp_path: Path) -> None:
+    circuit = _raw_routine(
+        WARM, {**CHEST, "mode": "3"}, _raw_ex(12, 207, 0, 2, [(120, 10, 0)])
+    )
+    after = copy.deepcopy(circuit)
+    after["exercises"][1]["mode"] = "0"
+    client = account_client({HISTORY: _account(circuit), SINGLE: _single(circuit, after)})
+    unlink = DesiredExercise(exercise_id=11, superset_with_next=False)
+    desired = DesiredRoutine(main=[unlink, DesiredExercise(exercise_id=12)])
+    with pytest.raises(WriteVerifyError, match="hiit: expected True, got False"):
+        _service(client, tmp_path).edit("ZZ-Svc", lambda _r: desired, dry_run=False)
+
+
 def test_failure_after_first_request_keeps_class_and_reports_progress(tmp_path: Path) -> None:
     client = account_client(
         {HISTORY: _account(BEFORE), SINGLE: _single(BEFORE)},

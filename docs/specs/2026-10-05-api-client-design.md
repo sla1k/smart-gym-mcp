@@ -383,7 +383,7 @@ of a section.
 
 Model: `RoutineExercise.superset_with_next` and `.hiit`, parsed from `mode` (an unknown value →
 `ApiPayloadError`). The tools show and take the link as `superset_with_next`; HIIT is only
-preserved. The post-write verification covers the link.
+preserved. The post-write verification covers both.
 
 `diff_routine` rejects:
 - an edit after which something else follows a linked exercise, unless the call sets

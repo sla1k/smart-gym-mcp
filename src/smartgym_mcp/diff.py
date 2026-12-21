@@ -108,6 +108,7 @@ class ExerciseView(BaseModel):
     note: str | None
     sets: list[tuple[float, float]]
     superset_with_next: bool
+    hiit: bool
 
 
 class RoutineView(BaseModel):
@@ -217,6 +218,7 @@ def view_of(routine: Routine) -> RoutineView:
                 note=e.note,
                 sets=_set_view(e.template_sets),
                 superset_with_next=e.superset_with_next,
+                hiit=e.hiit,
             )
             for e in routine.active_exercises()
         ],
@@ -246,6 +248,7 @@ def new_routine_view(
                 note=ex.note or None,
                 sets=_set_view(ex.sets or [DEFAULT_SET]),
                 superset_with_next=ex.superset_with_next,
+                hiit=False,
             )
             for (section, ex), res in zip(routine_entries(spec), resolutions, strict=True)
         ],
@@ -362,6 +365,7 @@ def _expected_existing(
         note=note,
         sets=sets,
         superset_with_next=linked,
+        hiit=ex.hiit,
     )
 
 
@@ -548,6 +552,7 @@ def diff_routine(
                     note=new.note,
                     sets=_set_view(sets),
                     superset_with_next=new.superset_with_next,
+                    hiit=False,
                 )
             )
 

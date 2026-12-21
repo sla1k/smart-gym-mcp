@@ -1422,6 +1422,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1430,7 +1434,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -2124,6 +2129,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2132,7 +2141,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -2741,6 +2751,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2749,7 +2763,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3335,6 +3350,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3343,7 +3362,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3974,6 +3994,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3982,7 +4006,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -4648,6 +4673,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -4656,7 +4685,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -5460,6 +5490,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -5468,7 +5502,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"

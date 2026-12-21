@@ -463,6 +463,7 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
                 note="slow",
                 sets=[(45.0, 0.0)],
                 superset_with_next=False,
+                hiit=False,
             ),
             ExerciseView(
                 catalog_id=194,
@@ -471,6 +472,7 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
                 note=None,
                 sets=[(10.0, 0.0)],
                 superset_with_next=True,
+                hiit=False,
             ),
             ExerciseView(
                 catalog_id=20,
@@ -479,6 +481,7 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
                 note=None,
                 sets=[(10.0, 0.0)],
                 superset_with_next=False,
+                hiit=False,
             ),
         ],
     )
