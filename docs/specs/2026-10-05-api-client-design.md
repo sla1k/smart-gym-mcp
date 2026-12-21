@@ -393,5 +393,6 @@ preserved. The post-write verification covers the link.
 
 Live pass 2026-12-21 on `ZZ-SS`, each write "Applied … verified" on the server: link, unlink a
 circuit (stayed HIIT), unlink + remove + reorder in one `smartgym_apply_routine`, add an
-exercise linked to the next one, rest on the last member. Removing and moving a superset's
-partner were refused.
+exercise linked to the next one, rest on the last member; the iPhone showed the result.
+Removing and moving a superset's partner were refused. Creating a routine with a superset was
+not run live, only checked against the capture.
