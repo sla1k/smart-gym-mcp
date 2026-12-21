@@ -48,6 +48,7 @@ class ExerciseEntry(BaseModel):
     name: str
     rest_seconds: int
     note: str | None
+    superset_with_next: bool
     template_sets: list[SetEntry]
     sessions: list[SessionEntry]
     top_set: SetEntry | None
@@ -185,6 +186,7 @@ def routine_detail(
             name=e.name,
             rest_seconds=e.rest_seconds,
             note=e.note,
+            superset_with_next=e.superset_with_next,
             template_sets=[
                 SetEntry(set_no=i + 1, reps=s.reps, weight_kg=s.weight_kg)
                 for i, s in enumerate(e.template_sets)

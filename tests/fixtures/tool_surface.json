@@ -191,7 +191,7 @@
   },
   {
     "name": "smartgym_get_routine",
-    "description": "Get a routine split into warmup, main and cooldown sections.\n\nEach exercise shows its exercise_id (what the edit tools take), rest, note, planned\ntemplate sets, and up to `history_depth` recent sessions (reps + weight_kg) with the\nlatest session's top set and total volume.",
+    "description": "Get a routine split into warmup, main and cooldown sections.\n\nEach exercise shows its exercise_id (what the edit tools take), rest, note, whether it is\nin a superset with the exercise after it, planned template sets, and up to\n`history_depth` recent sessions (reps + weight_kg) with the latest session's top set and\ntotal volume.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -238,6 +238,10 @@
               ],
               "title": "Note"
             },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
+            },
             "template_sets": {
               "items": {
                 "$ref": "#/$defs/SetEntry"
@@ -272,6 +276,7 @@
             "name",
             "rest_seconds",
             "note",
+            "superset_with_next",
             "template_sets",
             "sessions",
             "top_set",
@@ -1402,6 +1407,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1409,7 +1418,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -2081,6 +2091,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2088,7 +2102,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -2688,6 +2703,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2695,7 +2714,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3272,6 +3292,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3279,7 +3303,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3901,6 +3926,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3908,7 +3937,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -4552,6 +4582,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -4559,7 +4593,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -5341,6 +5376,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -5348,7 +5387,8 @@
             "section",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "ExerciseView",
           "type": "object"

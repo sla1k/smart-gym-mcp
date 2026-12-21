@@ -10,6 +10,10 @@ not in a kept section) is removed. Sets are matched by position: overlap →
 update, extra desired → add, extra current → remove; kept sets are renumbered
 0..n-1. Reps/weights compare at 3 decimals. Validation is all-or-nothing.
 
+A superset is a link on an exercise to whatever follows it in its section (spec §12), so an
+edit that puts something else after a linked exercise is rejected: it would silently make a
+different superset.
+
 A RoutineView is what a write is verified against: view_of(routine) for what the
 server holds, ChangeSet.expected for an edit, new_routine_view for a create.
 """
@@ -18,7 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import pairwise, zip_longest
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, model_validator
@@ -102,6 +106,7 @@ class ExerciseView(BaseModel):
     rest_seconds: int
     note: str | None
     sets: list[tuple[float, float]]
+    superset_with_next: bool
 
 
 class RoutineView(BaseModel):
@@ -160,6 +165,13 @@ class _Slot:
     want: DesiredExercise | None
     resolution: ExerciseResolution | None
 
+    @property
+    def name(self) -> str:
+        if self.existing is not None:
+            return self.existing.name
+        assert self.resolution is not None
+        return self.resolution.resolved_name
+
 
 def _set_view(sets: Iterable[TemplateSet | SetSpec]) -> list[tuple[float, float]]:
     """Sets as compared and shown in a RoutineView: (reps, weight_kg) at 3 decimals."""
@@ -199,6 +211,7 @@ def view_of(routine: Routine) -> RoutineView:
                 rest_seconds=e.rest_seconds,
                 note=e.note,
                 sets=_set_view(e.template_sets),
+                superset_with_next=e.superset_with_next,
             )
             for e in routine.active_exercises()
         ],
@@ -227,6 +240,7 @@ def new_routine_view(
                 rest_seconds=ex.rest_seconds or 0,
                 note=ex.note or None,
                 sets=_set_view(ex.sets or [DEFAULT_SET]),
+                superset_with_next=False,
             )
             for (section, ex), res in zip(routine_entries(spec), resolutions, strict=True)
         ],
@@ -325,7 +339,12 @@ def _expected_existing(
         if want.sets is not None:
             sets = _set_view(want.sets)
     return ExerciseView(
-        catalog_id=ex.catalog_id, section=section, rest_seconds=rest, note=note, sets=sets
+        catalog_id=ex.catalog_id,
+        section=section,
+        rest_seconds=rest,
+        note=note,
+        sets=sets,
+        superset_with_next=ex.superset_with_next,
     )
 
 
@@ -389,6 +408,32 @@ def _slots(
     return slots
 
 
+def _superset_problems(current: Routine, slots: dict[Section, list[_Slot]]) -> list[str]:
+    """Linked exercises that would be followed by something else than now (spec §12)."""
+    next_now = {
+        e.identifier: after
+        for section in SECTIONS
+        for e, after in pairwise(current.section(section))
+    }
+    problems: list[str] = []
+    for section in SECTIONS:
+        for slot, after in zip_longest(slots[section], slots[section][1:]):
+            ex = slot.existing
+            if ex is None or not ex.superset_with_next:
+                continue
+            now = next_now.get(ex.identifier)
+            planned = after.existing if after else None
+            if planned == now and (after is None) == (now is None):
+                continue
+            problems.append(
+                f"{ex.name!r} (exercise_id {ex.identifier}) is in a superset with "
+                f"{repr(now.name) if now else 'nothing'} after it; this edit would put "
+                f"{repr(after.name) if after else 'nothing'} there. Unlink it in the "
+                "SmartGym app first."
+            )
+    return problems
+
+
 def _final_order(
     order: list[OrderEntry],
     added: list[AddedExercise],
@@ -438,6 +483,8 @@ def diff_routine(
     }
     if any(v is not None for v in given.values()) and not any(slots.values()):
         problems.append("A routine needs at least one exercise.")
+    if not problems:  # slots leave out what was rejected above
+        problems = _superset_problems(current, slots)
     if problems:
         raise DiffError("Rejected — nothing was changed:\n- " + "\n- ".join(problems))
 
@@ -477,6 +524,7 @@ def diff_routine(
                     rest_seconds=new.rest_seconds,
                     note=new.note,
                     sets=_set_view(sets),
+                    superset_with_next=False,
                 )
             )
 

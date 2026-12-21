@@ -459,9 +459,15 @@ def test_new_routine_view_is_what_the_create_payload_sends() -> None:
                 rest_seconds=30,
                 note="slow",
                 sets=[(45.0, 0.0)],
+                superset_with_next=False,
             ),
             ExerciseView(
-                catalog_id=194, section="main", rest_seconds=0, note=None, sets=[(10.0, 0.0)]
+                catalog_id=194,
+                section="main",
+                rest_seconds=0,
+                note=None,
+                sets=[(10.0, 0.0)],
+                superset_with_next=False,
             ),
         ],
     )
@@ -483,3 +489,65 @@ def test_change_set_rejects_an_order_naming_an_exercise_wrongly(
     fields = {name: getattr(change, name) for name in ChangeSet.model_fields}
     with pytest.raises(ValidationError, match="final_order must list each kept"):
         ChangeSet(**{**fields, "final_order": order})
+
+
+def _superset(*linked: int) -> Routine:
+    """`_routine()` (main 11, 12, 13) with each `linked` exercise in a superset with its next."""
+    routine = _routine()
+    for e in routine.exercises:
+        e.superset_with_next = e.identifier in linked
+    return routine
+
+
+PLANK = DesiredExercise(exercise="Plank")
+
+
+@pytest.mark.parametrize(
+    ("linked", "desired", "names"),
+    [
+        (11, DesiredRoutine(main=[*by_id(11), PLANK, *by_id(12, 13)]), "'Plank'"),
+        (11, DesiredRoutine(main=by_id(11, 13)), "'Push Up'"),
+        (11, DesiredRoutine(main=by_id(11, 13, 12)), "'Push Up'"),
+        (11, DesiredRoutine(cooldown=by_id(12, 14)), "'Push Up'"),
+        (11, DesiredRoutine(main=by_id(12, 11, 13)), "'Push Up'"),
+        (12, DesiredRoutine(main=by_id(11, 12)), "nothing"),
+        (13, DesiredRoutine(main=[*by_id(11, 12, 13), PLANK]), "'Plank'"),
+    ],
+    ids=["insert", "remove", "reorder-partner", "move-partner", "reorder-linked",
+         "remove-last", "append-after-link-to-nothing"],
+)  # fmt: skip
+def test_edit_that_changes_a_superset_is_rejected(
+    linked: int, desired: DesiredRoutine, names: str
+) -> None:
+    with pytest.raises(DiffError, match=rf"exercise_id {linked}\).*superset.*{names}"):
+        diff_routine(_superset(linked), desired, CATALOG)
+
+
+@pytest.mark.parametrize(
+    "desired",
+    [
+        DesiredRoutine(main=by_id(13, 11, 12)),
+        DesiredRoutine(main=by_id(11, 12)),
+        DesiredRoutine(main=by_id(12, 13)),
+        DesiredRoutine(main=[*by_id(11, 12, 13), PLANK]),
+        DesiredRoutine(warmup=by_id(10, 11, 12)),
+        DesiredRoutine(main=[DesiredExercise(exercise_id=11, rest_seconds=5), *by_id(12, 13)]),
+        DesiredRoutine(note="n"),
+    ],
+    ids=["reorder-together", "remove-other", "remove-linked", "append", "move-together",
+         "edit-fields", "routine-field"],
+)  # fmt: skip
+def test_edit_that_keeps_a_superset_together_is_allowed(desired: DesiredRoutine) -> None:
+    change = diff_routine(_superset(11), desired, CATALOG)
+    linked = [e.catalog_id for e in change.expected.exercises if e.superset_with_next]
+    assert linked == ([] if desired.main == by_id(12, 13) else [207])
+
+
+def test_middle_of_a_three_exercise_superset_cannot_be_removed() -> None:
+    with pytest.raises(DiffError, match=r"exercise_id 11\).*superset"):
+        diff_routine(_superset(11, 12), DesiredRoutine(main=by_id(11, 13)), CATALOG)
+
+
+def test_a_link_to_nothing_does_not_block_other_edits() -> None:
+    change = diff_routine(_superset(13), DesiredRoutine(main=by_id(12, 11, 13)), CATALOG)
+    assert change.final_order == kept(10, 12, 11, 13, 14)
