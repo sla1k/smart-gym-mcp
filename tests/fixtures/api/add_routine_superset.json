@@ -1,0 +1,75 @@
+{
+  "method": "POST",
+  "path": "/v1.1/routine/add/",
+  "query": {},
+  "form": {
+    "appVersion": "8.0.3",
+    "authID": "1",
+    "routines": "[{\"number\":41,\"reference\":3,\"uniqueHashID\":26122138656943,\"goal\":\"Strength\",\"hasSynced\":0,\"dateCreated\":\"2026-12-20T23:00:00\",\"migratedSets\":1,\"identifier\":3775640,\"exercises\":[{\"requiresBands\":false,\"totalRealSets\":1,\"stretch\":0,\"idx\":0,\"index\":0,\"genericID\":211,\"secondImage\":\"0211-2\",\"thirdImage\":\"\",\"uniqueHashID\":26122111064427,\"category\":11,\"isSingleWeight\":0,\"pause\":0,\"name\":\"Bench Press\",\"listGroup\":0,\"type\":0,\"subCategories\":\"9,12\",\"routineID\":3775640,\"id\":211,\"identifier\":34962096,\"isStretch\":false,\"twoSides\":0,\"isCustom\":0,\"sixthImage\":\"\",\"sets\":[{\"index\":0,\"uniqueHashID\":26122110139826,\"dateAdded\":\"2026-12-21T10:07:07\",\"firstValue\":1,\"type\":0,\"secondValue\":10,\"thirdValue\":0}],\"fourthImage\":\"\",\"totalSets\":1,\"firstImage\":\"0211-1\",\"fifthImage\":\"\",\"mode\":1,\"dateAdded\":\"2026-12-21T10:08:37\"},{\"totalRealSets\":1,\"stretch\":0,\"idx\":1,\"index\":1,\"genericID\":409,\"secondImage\":\"0409-2\",\"thirdImage\":\"\",\"uniqueHashID\":26122111072103,\"category\":10,\"isSingleWeight\":0,\"pause\":0,\"name\":\"Squat Hold Calf Raise\",\"listGroup\":0,\"type\":1,\"subCategories\":\"6,7,104,108\",\"routineID\":3775640,\"id\":409,\"identifier\":34962097,\"isStretch\":false,\"twoSides\":0,\"isCustom\":0,\"sixthImage\":\"\",\"sets\":[{\"index\":0,\"uniqueHashID\":26122196384229,\"dateAdded\":\"2026-12-21T10:07:31\",\"firstValue\":1,\"type\":0,\"secondValue\":10,\"thirdValue\":0}],\"fourthImage\":\"\",\"totalSets\":1,\"firstImage\":\"0409-1\",\"fifthImage\":\"\",\"dateAdded\":\"2026-12-21T10:08:37\",\"requiresBands\":false},{\"totalRealSets\":1,\"stretch\":0,\"idx\":2,\"index\":2,\"genericID\":193,\"secondImage\":\"0193-2\",\"thirdImage\":\"\",\"uniqueHashID\":26122111073480,\"category\":11,\"isSingleWeight\":0,\"pause\":0,\"name\":\"Cable Fly\",\"listGroup\":0,\"type\":0,\"subCategories\":\"9\",\"routineID\":3775640,\"id\":193,\"identifier\":34962098,\"isStretch\":false,\"twoSides\":0,\"isCustom\":0,\"sixthImage\":\"\",\"sets\":[{\"index\":0,\"uniqueHashID\":26122146636864,\"dateAdded\":\"2026-12-21T10:07:53\",\"firstValue\":1,\"type\":0,\"secondValue\":10,\"thirdValue\":0}],\"fourthImage\":\"\",\"totalSets\":1,\"firstImage\":\"0193-1\",\"fifthImage\":\"\",\"dateAdded\":\"2026-12-21T10:08:37\",\"requiresBands\":false},{\"totalRealSets\":1,\"stretch\":0,\"idx\":3,\"index\":3,\"pause\":0,\"genericID\":29,\"thirdImage\":\"\",\"secondImage\":\"0029-2\",\"category\":3,\"uniqueHashID\":26122111081746,\"isSingleWeight\":0,\"name\":\"Wrist Curl\",\"listGroup\":0,\"type\":0,\"routineID\":3775640,\"isStretch\":false,\"id\":29,\"identifier\":34962099,\"sets\":[{\"index\":0,\"uniqueHashID\":26122145879216,\"dateAdded\":\"2026-12-21T10:08:27\",\"firstValue\":1,\"type\":0,\"secondValue\":0,\"thirdValue\":0}],\"twoSides\":0,\"isCustom\":0,\"sixthImage\":\"\",\"totalSets\":1,\"fourthImage\":\"\",\"firstImage\":\"0029-1\",\"fifthImage\":\"\",\"dateAdded\":\"2026-12-21T10:08:37\",\"requiresBands\":false}],\"name\":\"ZZ-SS\"}]",
+    "requestDate": "2026-12-21T10:08:38",
+    "timezone": "Europe/Madrid"
+  },
+  "response": {
+    "code": "SUCCESS",
+    "routines": [
+      {
+        "original_id": 26122138656943,
+        "server_id": "3775651",
+        "userID": "1",
+        "smartTrainerWorkoutID": null
+      }
+    ],
+    "exercises": [
+      {
+        "original_id": 26122111064427,
+        "server_id": "34962195",
+        "userID": "1",
+        "routineID": "3775651"
+      },
+      {
+        "original_id": 26122111072103,
+        "server_id": "34962196",
+        "userID": "1",
+        "routineID": "3775651"
+      },
+      {
+        "original_id": 26122111073480,
+        "server_id": "34962197",
+        "userID": "1",
+        "routineID": "3775651"
+      },
+      {
+        "original_id": 26122111081746,
+        "server_id": "34962198",
+        "userID": "1",
+        "routineID": "3775651"
+      }
+    ],
+    "sets": [
+      {
+        "server_id": "153994260",
+        "original_id": "26122110139826",
+        "uniqueExerciseID": "34962195",
+        "routineID": "3775651"
+      },
+      {
+        "server_id": "153994261",
+        "original_id": "26122196384229",
+        "uniqueExerciseID": "34962196",
+        "routineID": "3775651"
+      },
+      {
+        "server_id": "153994262",
+        "original_id": "26122146636864",
+        "uniqueExerciseID": "34962197",
+        "routineID": "3775651"
+      },
+      {
+        "server_id": "153994263",
+        "original_id": "26122145879216",
+        "uniqueExerciseID": "34962198",
+        "routineID": "3775651"
+      }
+    ]
+  }
+}
