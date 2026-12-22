@@ -217,9 +217,10 @@ async def smartgym_get_routine(
 ) -> views.RoutineDetail:
     """Get a routine split into warmup, main and cooldown sections.
 
-    Each exercise shows its exercise_id (what the edit tools take), rest, note, planned
-    template sets, and up to `history_depth` recent sessions (reps + weight_kg) with the
-    latest session's top set and total volume.
+    Each exercise shows its exercise_id (what the edit tools take), rest, note, whether it is
+    in a superset with the exercise after it, planned template sets, and up to
+    `history_depth` recent sessions (reps + weight_kg) with the latest session's top set and
+    total volume.
     """
 
     def detail(services: Services) -> views.RoutineDetail:

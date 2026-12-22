@@ -32,6 +32,7 @@ from mcp.server.mcpserver.exceptions import (
 from fakes import (
     ACCOUNT,
     APP,
+    FIX,
     HISTORY,
     SECRET,
     SINGLE,
@@ -932,6 +933,46 @@ async def test_every_tool_answers_a_client_with_structured_content(
     if tool not in READ_ONLY:
         assert result.structured_content["dry_run"] is True
     assert client.get_calls  # the fake account answered, not a real one
+    assert client.sent == []
+
+
+def _superset_client() -> FakeClient:
+    """An account holding the captured ZZ-SS: 34962196 linked to 34962195, 34962197 to ..198."""
+    single = json.loads((FIX / "routine_single_superset.json").read_text(encoding="utf-8"))
+    routine = single["response"]["routines"][0]
+    return account_client(
+        {
+            HISTORY: {**ACCOUNT, "routines": [routine]},
+            f"routine/single/{routine['identifier']}/": single["response"],
+        }
+    )
+
+
+@pytest.mark.anyio
+async def test_get_routine_shows_a_client_the_supersets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with _connected(monkeypatch, _fake_app(tmp_path, _superset_client())) as mcp_client:
+        result = await mcp_client.call_tool("smartgym_get_routine", {"routine": "ZZ-SS"})
+    assert not result.is_error, result.content
+    assert result.structured_content is not None
+    assert [
+        (e["exercise_id"], e["superset_with_next"]) for e in result.structured_content["main"]
+    ] == [(34962196, True), (34962195, False), (34962197, True), (34962198, False)]
+
+
+@pytest.mark.anyio
+async def test_removing_a_superset_partner_is_an_error_a_client_can_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = _superset_client()
+    async with _connected(monkeypatch, _fake_app(tmp_path, client)) as mcp_client:
+        result = await mcp_client.call_tool(
+            "smartgym_remove_exercise", {"exercise_id": 34962195, "dry_run": False}
+        )
+    assert result.is_error and result.structured_content is None
+    text = result.content[0].text  # type: ignore[union-attr]
+    assert "'Squat Hold Calf Raise' (exercise_id 34962196)" in text and "superset" in text
     assert client.sent == []
 
 

@@ -115,6 +115,34 @@ def test_unknown_list_group_is_rejected_naming_the_value() -> None:
         parse_routine(raw)
 
 
+def _superset_raw() -> dict[str, Any]:
+    fixture = json.loads((FIX / "routine_single_superset.json").read_text(encoding="utf-8"))
+    return dict(fixture["response"]["routines"][0])
+
+
+def test_superset_link_is_read_from_mode() -> None:
+    routine = parse_routine(_superset_raw())
+    assert [(e.name, e.superset_with_next) for e in routine.active_exercises()] == [
+        ("Squat Hold Calf Raise", True),  # mode 1
+        ("Bench Press", False),  # 0
+        ("Cable Fly", True),  # 3 = HIIT + linked
+        ("Wrist Curl", False),
+    ]
+
+
+def test_hiit_alone_is_no_superset() -> None:
+    raw = _superset_raw()
+    raw["exercises"][0]["mode"] = "2"
+    assert not parse_routine(raw).exercises[0].superset_with_next
+
+
+def test_unknown_mode_is_rejected_naming_the_value() -> None:
+    raw = _superset_raw()
+    raw["exercises"][0]["mode"] = "4"
+    with pytest.raises(ApiPayloadError, match=r"mode.*4"):
+        parse_routine(raw)
+
+
 def test_logged_sets_are_separated_from_template_sets() -> None:
     chest = next(
         e for e in parse_history_all(_account()).routines[0].exercises if e.catalog_id == 207

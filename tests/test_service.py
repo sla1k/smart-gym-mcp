@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -61,6 +62,7 @@ def _raw_ex(
     *,
     pause: str = "60",
     note: str | None = None,
+    mode: str = "0",
 ) -> dict[str, Any]:
     return {
         "id": str(cat),
@@ -72,6 +74,7 @@ def _raw_ex(
         "note": note,
         "dateRemoved": None,
         "listGroup": str(group),
+        "mode": mode,
         "sets": [
             {
                 "identifier": str(sid),
@@ -164,6 +167,21 @@ def test_server_ignoring_the_edit_is_a_verify_error(tmp_path: Path) -> None:
     client = account_client({HISTORY: _account(BEFORE), SINGLE: _single(BEFORE, BEFORE)})
     with pytest.raises(WriteVerifyError, match="rest_seconds: expected 90, got 60"):
         _service(client, tmp_path).edit("ZZ-Svc", _rest(90), dry_run=False)
+
+
+def test_server_losing_a_superset_is_a_verify_error(tmp_path: Path) -> None:
+    linked = _raw_routine(WARM, {**CHEST, "mode": "1"}, _raw_ex(12, 207, 0, 2, [(120, 10, 0)]))
+    after = copy.deepcopy(linked)
+    after["exercises"][1] |= {"pause": "90", "mode": "0"}
+    client = account_client({HISTORY: _account(linked), SINGLE: _single(linked, after)})
+    desired = DesiredRoutine(
+        main=[
+            DesiredExercise(exercise_id=11, rest_seconds=90),
+            DesiredExercise(exercise_id=12),
+        ]
+    )
+    with pytest.raises(WriteVerifyError, match="superset_with_next: expected True, got False"):
+        _service(client, tmp_path).edit("ZZ-Svc", lambda _r: desired, dry_run=False)
 
 
 def test_failure_after_first_request_keeps_class_and_reports_progress(tmp_path: Path) -> None:

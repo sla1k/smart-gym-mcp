@@ -178,7 +178,7 @@ Read: `smartgym_health` (credentials, server reachable, installed app version vs
 one, `data_as_of` = the server's `lastModified` of `history/all`),
 `smartgym_list_routines(include_archived=false)`,
 `smartgym_get_routine(routine, history_depth=5)` (warmup / main / cooldown with rest, notes,
-template sets, recent sessions), `smartgym_get_workout_history(...)` (date range, routine
+`superset_with_next`, template sets, recent sessions), `smartgym_get_workout_history(...)` (date range, routine
 filter, paging), `smartgym_get_equipment(owned_only=true)`; resources
 `smartgym://catalog/exercises`, `…/equipment`, `…/categories` (the bundle files).
 
@@ -380,3 +380,8 @@ The app has no rest between the members of a superset; an optional rest goes on 
 
 Not captured: the app removing the exercise after a linked one, and a link on the last exercise
 of a section.
+
+Model: `RoutineExercise.superset_with_next`, parsed from `mode` (an unknown value →
+`ApiPayloadError`), shown by `smartgym_get_routine` and part of the post-write verification.
+`diff_routine` rejects an edit after which something else follows a linked exercise, naming
+both; moving or removing the linked run as a whole is fine.

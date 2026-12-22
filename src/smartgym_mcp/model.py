@@ -5,7 +5,8 @@ and removed sets in one `sets[]`, and marks absent dates as null or "". Parsing
 coerces and filters once, here, so nothing downstream sees raw API strings.
 Sections: listGroup 1 = warm-up, 0 = main, 2 = cool-down (spec §10.1). Days are
 weekday numbers sent as "2,4,6" (days_text) and kept as the server's text when read
-(a routine created without days reads "0001").
+(a routine created without days reads "0001"). `mode` holds two switches: 1 = in a superset
+with the next exercise, 2 = HIIT, 3 = both, 0 = neither (spec §12).
 """
 
 from __future__ import annotations
@@ -61,6 +62,7 @@ class RoutineExercise(BaseModel):
     index: int
     rest_seconds: int
     note: str | None
+    superset_with_next: bool
     removed: bool
     template_sets: list[TemplateSet]
     logged_sets: list[LoggedSet]
@@ -163,6 +165,13 @@ def _section(raw: Mapping[str, Any]) -> Section:
     return SECTION_BY_LIST_GROUP[group]
 
 
+def _superset_with_next(raw: Mapping[str, Any]) -> bool:
+    mode = _int(raw, "mode")
+    if mode not in (0, 1, 2, 3):
+        raise ApiPayloadError(f"API field 'mode' = {mode!r} is not a known exercise mode.")
+    return mode in (1, 3)
+
+
 def _parse_exercise(raw: Mapping[str, Any]) -> RoutineExercise:
     template: list[TemplateSet] = []
     logged: list[LoggedSet] = []
@@ -198,6 +207,7 @@ def _parse_exercise(raw: Mapping[str, Any]) -> RoutineExercise:
         index=_int(raw, "idx"),
         rest_seconds=_int_value("pause", raw.get("pause") or 0),
         note=_text(raw.get("note")),
+        superset_with_next=_superset_with_next(raw),
         removed=_present(raw.get("dateRemoved")),
         template_sets=sorted(template, key=lambda s: s.index),
         logged_sets=sorted(logged, key=lambda s: (s.logged_at, s.index)),

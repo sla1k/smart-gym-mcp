@@ -56,7 +56,14 @@ def compare_views(
             f"exercise count: expected {len(expected.exercises)}, got {len(actual.exercises)}"
         )
     for i, (e, a) in enumerate(zip(expected.exercises, actual.exercises, strict=False)):
-        for field in ("catalog_id", "section", "rest_seconds", "note", "sets"):
+        for field in (
+            "catalog_id",
+            "section",
+            "rest_seconds",
+            "note",
+            "sets",
+            "superset_with_next",
+        ):
             ev, av = getattr(e, field), getattr(a, field)
             if ev != av:
                 problems.append(
