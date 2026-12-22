@@ -378,18 +378,23 @@ after a linked one silently makes a different superset.
 
 The app has no rest between the members of a superset; an optional rest goes on the last one.
 
-Not captured: the app removing the exercise after a linked one, and a link on the last exercise
-of a section.
+A link on the last exercise of a section joins the first exercise of the next one: on `ZZ-SS2`
+(2026-12-21) the Mac app labelled the warm-up exercise "Superset, 1 of 2 exercises" and the
+first main one "2 of 2", though its routine list draws only half a connector. The tools keep
+such a link but don't add one.
+
+Not captured: the app removing the exercise after a linked one.
 
 Model: `RoutineExercise.superset_with_next` and `.hiit`, parsed from `mode` (an unknown value →
 `ApiPayloadError`). The tools show and take the link as `superset_with_next`; HIIT is only
 preserved. The post-write verification covers both.
 
 `diff_routine` rejects:
-- an edit after which something else follows a linked exercise, unless the call sets
-  `superset_with_next` for that exercise. Moving the linked run as a whole is fine, and so is
+- an edit after which something else follows a linked exercise, also across sections, unless
+  the call sets `superset_with_next` for that exercise (kept with a new partner = a warning
+  in the plan). Moving the linked run as a whole is fine, and so is
   removing its first exercise;
-- a link on the last exercise of a section (create too).
+- a new link on the last exercise of a section (create too).
 
 Live pass 2026-12-21 on `ZZ-SS`, each write "Applied … verified" on the server: link, unlink a
 circuit (stayed HIIT), unlink + remove + reorder in one `smartgym_apply_routine`, add an

@@ -526,11 +526,16 @@ UNLINK_11 = DesiredExercise(exercise_id=11, superset_with_next=False)
         (11, DesiredRoutine(main=by_id(11, 13, 12)), "'Push Up'"),
         (11, DesiredRoutine(cooldown=by_id(12, 14)), "'Push Up'"),
         (11, DesiredRoutine(main=by_id(12, 11, 13)), "'Push Up'"),
-        (12, DesiredRoutine(main=by_id(11, 12)), "nothing"),
+        (12, DesiredRoutine(main=by_id(11, 12)), "'Cross Arm Stretch'"),
+        (14, DesiredRoutine(cooldown=[*by_id(14), PLANK]), "'Plank'"),
+        (10, DesiredRoutine(main=[PLANK, *by_id(11, 12, 13)]), "'Plank'"),
+        (10, DesiredRoutine(main=by_id(13)), "'Push Up'"),
         (13, DesiredRoutine(main=[*by_id(11, 12, 13), PLANK]), "'Plank'"),
+        (13, DesiredRoutine(cooldown=[]), "nothing"),
     ],
     ids=["insert", "remove", "reorder-partner", "move-partner", "reorder-linked",
-         "remove-last", "append-after-link-to-nothing"],
+         "remove-last", "append-after-link-to-nothing", "insert-in-next-section",
+         "remove-from-next-section", "append-before-next-section", "empty-next-section"],
 )  # fmt: skip
 def test_edit_that_changes_a_superset_is_rejected(
     linked: int, desired: DesiredRoutine, names: str
@@ -565,8 +570,13 @@ def test_middle_of_a_three_exercise_superset_cannot_be_removed() -> None:
 
 
 def test_a_link_to_nothing_does_not_block_other_edits() -> None:
-    change = diff_routine(_superset(13), DesiredRoutine(main=by_id(12, 11, 13)), CATALOG)
+    change = diff_routine(_superset(14), DesiredRoutine(main=by_id(12, 11, 13)), CATALOG)
     assert change.final_order == kept(10, 12, 11, 13, 14)
+
+
+def test_a_superset_across_sections_allows_edits_that_keep_it() -> None:
+    change = diff_routine(_superset(10), DesiredRoutine(main=by_id(11, 13, 12)), CATALOG)
+    assert change.final_order == kept(10, 11, 13, 12, 14)
 
 
 def test_linking_and_unlinking_are_field_changes_and_expected() -> None:
@@ -594,6 +604,42 @@ def test_saying_what_happens_to_the_superset_allows_the_edit(linked: bool) -> No
     change = diff_routine(_superset(11), DesiredRoutine(main=[want, *by_id(13)]), CATALOG)
     assert [r.identifier for r in change.removed] == [12]
     assert change.expected.exercises[1].superset_with_next is linked
+
+
+def test_repeating_a_link_warns_that_its_partner_changes() -> None:
+    linked = DesiredExercise(exercise_id=11, superset_with_next=True)
+    change = diff_routine(_superset(11), DesiredRoutine(main=[linked, *by_id(13)]), CATALOG)
+    (warning,) = change.warnings
+    names = {e.identifier: e.name for e in _routine().exercises}
+    assert all(repr(names[i]) in warning for i in (11, 12, 13))
+
+
+def test_repeating_a_link_that_keeps_its_partner_does_not_warn() -> None:
+    linked = DesiredExercise(exercise_id=11, superset_with_next=True)
+    change = diff_routine(_superset(11), DesiredRoutine(main=[linked, *by_id(12)]), CATALOG)
+    assert change.warnings == []
+
+
+LINK_10 = DesiredExercise(exercise_id=10, superset_with_next=True)
+
+
+def test_repeating_a_link_across_sections_changes_nothing() -> None:
+    change = diff_routine(_superset(10), DesiredRoutine(warmup=[LINK_10]), CATALOG)
+    assert _sends_nothing(change, _superset(10))
+    assert change.warnings == []
+
+
+def test_repeating_a_link_across_sections_warns_that_its_partner_changes() -> None:
+    desired = DesiredRoutine(warmup=[LINK_10], main=by_id(13, 11, 12))
+    (warning,) = diff_routine(_superset(10), desired, CATALOG).warnings
+    assert "exercise_id 10" in warning and "'Push Up'" in warning
+
+
+def test_repeating_a_link_that_would_be_left_without_a_partner_is_rejected() -> None:
+    linked = DesiredExercise(exercise_id=13, superset_with_next=True)
+    desired = DesiredRoutine(main=[*by_id(11, 12), linked], cooldown=[])
+    with pytest.raises(DiffError, match="last in main"):
+        diff_routine(_superset(13), desired, CATALOG)
 
 
 def test_new_exercise_can_start_a_superset() -> None:

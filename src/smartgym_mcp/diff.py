@@ -10,7 +10,7 @@ not in a kept section) is removed. Sets are matched by position: overlap →
 update, extra desired → add, extra current → remove; kept sets are renumbered
 0..n-1. Reps/weights compare at 3 decimals. Validation is all-or-nothing.
 
-A superset is a link on an exercise to whatever follows it in its section (spec §12), so an
+A superset is a link on an exercise to whatever follows it in the routine (spec §12), so an
 edit that puts something else after a linked exercise is rejected unless it sets
 superset_with_next for that exercise: it would silently make a different superset.
 
@@ -201,7 +201,7 @@ def resolution_warnings(res: ExerciseResolution, sets: list[SetSpec] | None) -> 
 
 
 def nothing_to_superset_with(name: str, section: Section) -> str:
-    return f"{name!r} is last in {section}: there is no next exercise to superset it with."
+    return f"{name!r} is last in {section}: no next exercise there to superset it with."
 
 
 def view_of(routine: Routine) -> RoutineView:
@@ -429,34 +429,45 @@ def _slots(
     return slots
 
 
-def _superset_problems(current: Routine, slots: dict[Section, list[_Slot]]) -> list[str]:
+def _superset_problems(
+    current: Routine, slots: dict[Section, list[_Slot]], warnings: list[str]
+) -> list[str]:
     """Exercises asked to link to nothing, and linked ones that would be followed by
-    something else than now with no word on what to do about it (spec §12)."""
-    next_now = {
-        e.identifier: after
-        for section in SECTIONS
-        for e, after in pairwise(current.section(section))
-    }
+    something else than now with no word on what to do about it (spec §12). A link kept on
+    request while its partner changes is a warning."""
+    next_now = {e.identifier: after for e, after in pairwise(current.active_exercises())}
     problems: list[str] = []
-    for section in SECTIONS:
-        for slot, after in zip_longest(slots[section], slots[section][1:]):
-            ex = slot.existing
-            asked = slot.want.superset_with_next if slot.want else None
-            if asked and after is None:
+    planned = [(section, slot) for section in SECTIONS for slot in slots[section]]
+    for (section, slot), following in zip_longest(planned, planned[1:]):
+        next_section, after = following or (None, None)
+        ex = slot.existing
+        asked = slot.want.superset_with_next if slot.want else None
+        if ex is None or not ex.superset_with_next:
+            if asked and next_section != section:
                 problems.append(nothing_to_superset_with(slot.name, section))
-            if asked is not None or ex is None or not ex.superset_with_next:
-                continue
-            now = next_now.get(ex.identifier)
-            planned = after.existing if after else None
-            if planned == now and (after is None) == (now is None):
-                continue
-            problems.append(
-                f"{ex.name!r} (exercise_id {ex.identifier}) is in a superset with "
-                f"{repr(now.name) if now else 'nothing'} after it; this edit would put "
-                f"{repr(after.name) if after else 'nothing'} there. Unlink it first "
-                "(smartgym_update_exercise, superset_with_next=false), or list it in "
-                "smartgym_apply_routine with superset_with_next true or false."
-            )
+            continue
+        if asked is False:
+            continue
+        now = next_now.get(ex.identifier)
+        if (after.existing if after else None) == now and (after is None) == (now is None):
+            continue
+        if asked:
+            if after is None:
+                problems.append(nothing_to_superset_with(slot.name, section))
+            else:
+                warnings.append(
+                    f"{ex.name!r} (exercise_id {ex.identifier}) stays linked: its superset "
+                    f"partner changes from {repr(now.name) if now else 'nothing'} to "
+                    f"{after.name!r}."
+                )
+            continue
+        problems.append(
+            f"{ex.name!r} (exercise_id {ex.identifier}) is in a superset with "
+            f"{repr(now.name) if now else 'nothing'} after it; this edit would put "
+            f"{repr(after.name) if after else 'nothing'} there. Unlink it first "
+            "(smartgym_update_exercise, superset_with_next=false), or list it in "
+            "smartgym_apply_routine with superset_with_next true or false."
+        )
     return problems
 
 
@@ -510,7 +521,7 @@ def diff_routine(
     if any(v is not None for v in given.values()) and not any(slots.values()):
         problems.append("A routine needs at least one exercise.")
     if not problems:  # slots leave out what was rejected above
-        problems = _superset_problems(current, slots)
+        problems = _superset_problems(current, slots, warnings)
     if problems:
         raise DiffError("Rejected — nothing was changed:\n- " + "\n- ".join(problems))
 
