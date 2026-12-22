@@ -63,6 +63,7 @@ def compare_views(
             "note",
             "sets",
             "superset_with_next",
+            "hiit",
         ):
             ev, av = getattr(e, field), getattr(a, field)
             if ev != av:

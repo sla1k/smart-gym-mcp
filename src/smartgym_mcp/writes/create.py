@@ -4,11 +4,18 @@ verified by re-reading the account."""
 from __future__ import annotations
 
 from collections.abc import Sequence
+from itertools import zip_longest
 from typing import Any
 
 from pydantic import BaseModel
 
-from ..diff import DiffError, new_routine_view, resolution_warnings, view_of
+from ..diff import (
+    DiffError,
+    new_routine_view,
+    nothing_to_superset_with,
+    resolution_warnings,
+    view_of,
+)
 from ..inputs import DEFAULT_SET, RoutineSpec, routine_entries
 from ..matching import ExerciseResolution, UnresolvedExercise
 from ..model import Routine
@@ -68,6 +75,10 @@ def create_routines(
                 continue
             warnings.extend(resolution_warnings(res, ex.sets))
             resolutions.append(res)
+        for (section, ex), after in zip_longest(entries, entries[1:]):
+            if ex.superset_with_next and (after is None or after[0] != section):
+                problem = nothing_to_superset_with(ex.exercise, section)
+                problems.append(f"{spec.name} / {section}: {problem}")
         plans.append(
             CreatePlan(
                 name=spec.name,

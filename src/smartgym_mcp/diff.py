@@ -10,9 +10,9 @@ not in a kept section) is removed. Sets are matched by position: overlap →
 update, extra desired → add, extra current → remove; kept sets are renumbered
 0..n-1. Reps/weights compare at 3 decimals. Validation is all-or-nothing.
 
-A superset is a link on an exercise to whatever follows it in its section (spec §12), so an
-edit that puts something else after a linked exercise is rejected: it would silently make a
-different superset.
+A superset is a link on an exercise to whatever follows it in the routine (spec §12), so an
+edit that puts something else after a linked exercise is rejected unless it sets
+superset_with_next for that exercise: it would silently make a different superset.
 
 A RoutineView is what a write is verified against: view_of(routine) for what the
 server holds, ChangeSet.expected for an edit, new_routine_view for a create.
@@ -92,6 +92,7 @@ class AddedExercise(BaseModel):
     rest_seconds: int
     note: str | None
     sets: list[SetSpec]
+    superset_with_next: bool
     exercise: Resolved
 
 
@@ -107,6 +108,7 @@ class ExerciseView(BaseModel):
     note: str | None
     sets: list[tuple[float, float]]
     superset_with_next: bool
+    hiit: bool
 
 
 class RoutineView(BaseModel):
@@ -198,6 +200,10 @@ def resolution_warnings(res: ExerciseResolution, sets: list[SetSpec] | None) -> 
     return warnings
 
 
+def nothing_to_superset_with(name: str, section: Section) -> str:
+    return f"{name!r} is last in {section}: no next exercise there to superset it with."
+
+
 def view_of(routine: Routine) -> RoutineView:
     return RoutineView(
         name=routine.name,
@@ -212,6 +218,7 @@ def view_of(routine: Routine) -> RoutineView:
                 note=e.note,
                 sets=_set_view(e.template_sets),
                 superset_with_next=e.superset_with_next,
+                hiit=e.hiit,
             )
             for e in routine.active_exercises()
         ],
@@ -240,7 +247,8 @@ def new_routine_view(
                 rest_seconds=ex.rest_seconds or 0,
                 note=ex.note or None,
                 sets=_set_view(ex.sets or [DEFAULT_SET]),
-                superset_with_next=False,
+                superset_with_next=ex.superset_with_next,
+                hiit=False,
             )
             for (section, ex), res in zip(routine_entries(spec), resolutions, strict=True)
         ],
@@ -310,6 +318,15 @@ def _exercise_update(
             )
         if want.note is not None and _clean(want.note) != ex.note:
             changes.append(FieldChange(field="note", old=ex.note, new=_clean(want.note)))
+        linked = want.superset_with_next
+        if linked is not None and linked != ex.superset_with_next:
+            changes.append(
+                FieldChange(
+                    field="superset_with_next",
+                    old=str(ex.superset_with_next).lower(),
+                    new=str(linked).lower(),
+                )
+            )
         if want.sets is not None:
             added, updated, removed = _set_edits(ex, want.sets)
     if not (changes or added or updated or removed):
@@ -331,6 +348,7 @@ def _expected_existing(
     rest = ex.rest_seconds
     note = ex.note
     sets = _set_view(ex.template_sets)
+    linked = ex.superset_with_next
     if want is not None:
         if want.rest_seconds is not None:
             rest = want.rest_seconds
@@ -338,13 +356,16 @@ def _expected_existing(
             note = _clean(want.note)
         if want.sets is not None:
             sets = _set_view(want.sets)
+        if want.superset_with_next is not None:
+            linked = want.superset_with_next
     return ExerciseView(
         catalog_id=ex.catalog_id,
         section=section,
         rest_seconds=rest,
         note=note,
         sets=sets,
-        superset_with_next=ex.superset_with_next,
+        superset_with_next=linked,
+        hiit=ex.hiit,
     )
 
 
@@ -408,29 +429,45 @@ def _slots(
     return slots
 
 
-def _superset_problems(current: Routine, slots: dict[Section, list[_Slot]]) -> list[str]:
-    """Linked exercises that would be followed by something else than now (spec §12)."""
-    next_now = {
-        e.identifier: after
-        for section in SECTIONS
-        for e, after in pairwise(current.section(section))
-    }
+def _superset_problems(
+    current: Routine, slots: dict[Section, list[_Slot]], warnings: list[str]
+) -> list[str]:
+    """Exercises asked to link to nothing, and linked ones that would be followed by
+    something else than now with no word on what to do about it (spec §12). A link kept on
+    request while its partner changes is a warning."""
+    next_now = {e.identifier: after for e, after in pairwise(current.active_exercises())}
     problems: list[str] = []
-    for section in SECTIONS:
-        for slot, after in zip_longest(slots[section], slots[section][1:]):
-            ex = slot.existing
-            if ex is None or not ex.superset_with_next:
-                continue
-            now = next_now.get(ex.identifier)
-            planned = after.existing if after else None
-            if planned == now and (after is None) == (now is None):
-                continue
-            problems.append(
-                f"{ex.name!r} (exercise_id {ex.identifier}) is in a superset with "
-                f"{repr(now.name) if now else 'nothing'} after it; this edit would put "
-                f"{repr(after.name) if after else 'nothing'} there. Unlink it in the "
-                "SmartGym app first."
-            )
+    planned = [(section, slot) for section in SECTIONS for slot in slots[section]]
+    for (section, slot), following in zip_longest(planned, planned[1:]):
+        next_section, after = following or (None, None)
+        ex = slot.existing
+        asked = slot.want.superset_with_next if slot.want else None
+        if ex is None or not ex.superset_with_next:
+            if asked and next_section != section:
+                problems.append(nothing_to_superset_with(slot.name, section))
+            continue
+        if asked is False:
+            continue
+        now = next_now.get(ex.identifier)
+        if (after.existing if after else None) == now and (after is None) == (now is None):
+            continue
+        if asked:
+            if after is None:
+                problems.append(nothing_to_superset_with(slot.name, section))
+            else:
+                warnings.append(
+                    f"{ex.name!r} (exercise_id {ex.identifier}) stays linked: its superset "
+                    f"partner changes from {repr(now.name) if now else 'nothing'} to "
+                    f"{after.name!r}."
+                )
+            continue
+        problems.append(
+            f"{ex.name!r} (exercise_id {ex.identifier}) is in a superset with "
+            f"{repr(now.name) if now else 'nothing'} after it; this edit would put "
+            f"{repr(after.name) if after else 'nothing'} there. Unlink it first "
+            "(smartgym_update_exercise, superset_with_next=false), or list it in "
+            "smartgym_apply_routine with superset_with_next true or false."
+        )
     return problems
 
 
@@ -484,7 +521,7 @@ def diff_routine(
     if any(v is not None for v in given.values()) and not any(slots.values()):
         problems.append("A routine needs at least one exercise.")
     if not problems:  # slots leave out what was rejected above
-        problems = _superset_problems(current, slots)
+        problems = _superset_problems(current, slots, warnings)
     if problems:
         raise DiffError("Rejected — nothing was changed:\n- " + "\n- ".join(problems))
 
@@ -513,6 +550,7 @@ def diff_routine(
                 rest_seconds=slot.want.rest_seconds or 0,
                 note=_clean(slot.want.note or ""),
                 sets=sets,
+                superset_with_next=bool(slot.want.superset_with_next),
                 exercise=slot.resolution.exercise,
             )
             order.append(AddedInOrder(index=len(added)))
@@ -524,7 +562,8 @@ def diff_routine(
                     rest_seconds=new.rest_seconds,
                     note=new.note,
                     sets=_set_view(sets),
-                    superset_with_next=False,
+                    superset_with_next=new.superset_with_next,
+                    hiit=False,
                 )
             )
 

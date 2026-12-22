@@ -28,8 +28,8 @@ syncs everywhere via SmartGym's own engine.
 with recent sessions, workout history, your equipment.
 
 **Write** — create programs with warm-up / main / cool-down, add / move / remove / reorder
-exercises, change sets / reps / weights / rest / notes, rewrite a whole routine in one call,
-archive / unarchive.
+exercises, change sets / reps / weights / rest / notes, link exercises into supersets, rewrite a
+whole routine in one call, archive / unarchive.
 
 **Safely** — every write is a dry run first; applying snapshots the routine to
 `~/.smartgym-mcp/backups/`, sends the change straight to SmartGym's server, re-reads it and

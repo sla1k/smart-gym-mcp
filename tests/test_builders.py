@@ -51,10 +51,12 @@ def test_add_exercise_into_section_at_position() -> None:
         rest_seconds=30,
         note=None,
         sets=[SetSpec(reps=30)],
+        superset_with_next=True,
     )
     assert _ids(d.warmup) == ["Plank", 10]
     assert d.main is None and d.cooldown is None
     assert d.warmup[0].rest_seconds == 30  # type: ignore[index]
+    assert d.warmup[0].superset_with_next  # type: ignore[index]
 
 
 def test_add_exercise_defaults_to_end() -> None:
@@ -66,6 +68,7 @@ def test_add_exercise_defaults_to_end() -> None:
         rest_seconds=None,
         note=None,
         sets=None,
+        superset_with_next=None,
     )
     assert _ids(d.main) == [11, 12, "Plank"]
 
@@ -88,14 +91,19 @@ def test_remove_exercise_lists_its_section_without_it() -> None:
 
 
 def test_update_exercise_carries_only_given_fields() -> None:
-    d = builders.update_exercise(ROUTINE, 11, rest_seconds=90, note=None, sets=None)
+    d = builders.update_exercise(
+        ROUTINE, 11, rest_seconds=90, note=None, sets=None, superset_with_next=False
+    )
     first, second = d.main  # type: ignore[misc]
     assert (first.exercise_id, first.rest_seconds, second.rest_seconds) == (11, 90, None)
+    assert (first.superset_with_next, second.superset_with_next) == (False, None)
 
 
 def test_update_exercise_needs_a_field() -> None:
     with pytest.raises(DiffError, match="at least one"):
-        builders.update_exercise(ROUTINE, 11, rest_seconds=None, note=None, sets=None)
+        builders.update_exercise(
+            ROUTINE, 11, rest_seconds=None, note=None, sets=None, superset_with_next=None
+        )
 
 
 def test_unknown_exercise_is_rejected() -> None:

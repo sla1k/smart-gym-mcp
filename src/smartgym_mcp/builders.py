@@ -50,8 +50,15 @@ def add_exercise(
     rest_seconds: int | None,
     note: str | None,
     sets: list[SetSpec] | None,
+    superset_with_next: bool | None,
 ) -> DesiredRoutine:
-    new = DesiredExercise(exercise=exercise, rest_seconds=rest_seconds, note=note, sets=sets)
+    new = DesiredExercise(
+        exercise=exercise,
+        rest_seconds=rest_seconds,
+        note=note,
+        sets=sets,
+        superset_with_next=superset_with_next,
+    )
     return _desired({section: _insert(_ids(routine, section), new, position)})
 
 
@@ -79,13 +86,18 @@ def update_exercise(
     rest_seconds: int | None,
     note: str | None,
     sets: list[SetSpec] | None,
+    superset_with_next: bool | None,
 ) -> DesiredRoutine:
-    if rest_seconds is None and note is None and sets is None:
-        raise DiffError("Pass at least one of rest_seconds, note, sets.")
+    if all(v is None for v in (rest_seconds, note, sets, superset_with_next)):
+        raise DiffError("Pass at least one of rest_seconds, note, sets, superset_with_next.")
     section = _section_of(routine, exercise_id)
     items = [
         DesiredExercise(
-            exercise_id=exercise_id, rest_seconds=rest_seconds, note=note, sets=sets
+            exercise_id=exercise_id,
+            rest_seconds=rest_seconds,
+            note=note,
+            sets=sets,
+            superset_with_next=superset_with_next,
         )
         if d.exercise_id == exercise_id
         else d

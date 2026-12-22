@@ -977,6 +977,98 @@ async def test_removing_a_superset_partner_is_an_error_a_client_can_read(
 
 
 @pytest.mark.anyio
+async def test_a_client_links_and_unlinks_a_superset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ZZ-SS as captured: 34962195 stands alone before 34962197, 34962196 is linked."""
+    for exercise_id, linked, mode in ((34962195, True, 1), (34962196, False, 0)):
+        client = _superset_client()
+        single = "routine/single/3775651/"
+        before = client.get(single)
+        after = copy.deepcopy(before)
+        for e in after["routines"][0]["exercises"]:
+            if e["identifier"] == str(exercise_id):
+                e["mode"] = str(mode)
+        client = account_client(
+            {HISTORY: {**ACCOUNT, "routines": before["routines"]}, single: [before, after]}
+        )
+        async with _connected(monkeypatch, _fake_app(tmp_path, client)) as mcp_client:
+            result = await mcp_client.call_tool(
+                "smartgym_update_exercise",
+                {"exercise_id": exercise_id, "superset_with_next": linked, "dry_run": False},
+            )
+        assert not result.is_error, result.content
+        assert result.structured_content is not None
+        (update,) = result.structured_content["changes"]["updated"]
+        assert [(c["field"], c["new"]) for c in update["changes"]] == [
+            ("superset_with_next", str(linked).lower())
+        ]
+        ((path, form),) = client.sent
+        assert path == "routine/update/"
+        assert json.loads(form["updateExercises"]) == [
+            {"mode": mode, "exerciseID": exercise_id}
+        ]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("tool", "arguments", "linked"),
+    [
+        (
+            "smartgym_add_exercise",
+            {
+                "routine": "ZZ-SS",
+                "exercise": "Plank",
+                "position": 0,
+                "superset_with_next": True,
+            },
+            [True, True, False, True, False],
+        ),
+        (
+            "smartgym_apply_routine",
+            {
+                "routine": "ZZ-SS",
+                "main": [
+                    {"exercise_id": 34962196, "superset_with_next": False},
+                    {"exercise_id": 34962197},
+                    {"exercise_id": 34962198},
+                ],
+            },
+            [False, True, False],
+        ),
+    ],
+    ids=["add", "apply"],
+)
+async def test_tools_take_superset_with_next_from_a_client(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tool: str,
+    arguments: dict[str, Any],
+    linked: list[bool],
+) -> None:
+    async with _connected(monkeypatch, _fake_app(tmp_path, _superset_client())) as mcp_client:
+        result = await mcp_client.call_tool(tool, arguments)
+    assert not result.is_error, result.content
+    assert result.structured_content is not None
+    planned = result.structured_content["changes"]["expected"]["exercises"]
+    assert [e["superset_with_next"] for e in planned] == linked
+
+
+@pytest.mark.anyio
+async def test_create_tells_a_client_a_superset_needs_a_next_exercise(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exercises = [{"exercise": "Plank", "superset_with_next": True}]
+    async with _connected(monkeypatch, _fake_app(tmp_path, _superset_client())) as mcp_client:
+        result = await mcp_client.call_tool(
+            "smartgym_create_program",
+            {"routines": [{"name": "ZZ-New", "goal": "G", "exercises": exercises}]},
+        )
+    assert result.is_error
+    assert "last in main" in result.content[0].text  # type: ignore[union-attr]
+
+
+@pytest.mark.anyio
 async def test_a_wrong_argument_type_is_a_tool_error_the_model_can_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

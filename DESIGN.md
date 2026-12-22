@@ -31,6 +31,7 @@ Verified against SmartGym **8.0.3** (`config.VERIFIED_APP_VERSION`).
 | Writes: create program, update routine, add / move / remove / reorder / update exercise, apply routine, archive / unarchive | ✅ implemented; live pass 2026-10-05 (spec §9) |
 | Sections (warm-up / main / cool-down) | ✅ implemented (spec §10) |
 | Custom exercises in routines (F8) | ✅ implemented; live pass 2026-10-18 (spec §11) |
+| Supersets | ✅ implemented; live pass 2026-12-21 (spec §12) |
 | Custom exercise definitions, analytics, set logging, … | backlog ([`FEATURES.md`](FEATURES.md)) |
 
 ## Verified facts — settled, don't re-derive or re-litigate
@@ -100,6 +101,10 @@ Modules and their layering: spec §5.
 - **Custom exercises (F8, 2026-10-18):** the account's custom exercises resolve by name with
   the bundle catalog and are sent in the app's captured shape (spec §11). Managing the
   definitions (create / edit / delete) is split off as F9 (user choice).
+- **A superset is a flag, not a group (2026-12-21, user choice):** the tools take
+  `superset_with_next` per exercise, as the app stores it (spec §12). An edit that would
+  silently change a superset is refused. Rejected: a group label (needs its own validation and
+  a translation both ways).
 - **Releases are tags + GitHub Releases, no signed binary (2026-10-19):** the PyInstaller
   binary was signed only to keep the macOS TCC grant for the app's container DB, which nothing
   reads any more; a `uv tool install` from a tag needs no signing. How to release and install:

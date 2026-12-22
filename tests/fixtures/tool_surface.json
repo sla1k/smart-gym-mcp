@@ -760,6 +760,12 @@
               "default": null,
               "description": "Omitted = one default set (flagged in the dry run)",
               "title": "Sets"
+            },
+            "superset_with_next": {
+              "default": false,
+              "description": "true = do this exercise in a superset with the one after it in the section, false = don't",
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1156,6 +1162,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1165,7 +1175,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -1411,6 +1422,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1419,7 +1434,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -1680,7 +1696,7 @@
   },
   {
     "name": "smartgym_add_exercise",
-    "description": "Add a catalog exercise (built-in or custom) to a routine section (warmup / main /\ncooldown).\n\n`position` counts within the section (0 = first; omitted = last). Optional rest,\nnote and template sets.",
+    "description": "Add a catalog exercise (built-in or custom) to a routine section (warmup / main /\ncooldown).\n\n`position` counts within the section (0 = first; omitted = last). Optional rest,\nnote, template sets and superset with the exercise after it.",
     "inputSchema": {
       "type": "object",
       "$defs": {
@@ -1782,6 +1798,19 @@
           "default": null,
           "title": "Sets"
         },
+        "superset_with_next": {
+          "anyOf": [
+            {
+              "description": "true = do this exercise in a superset with the one after it in the section, false = don't",
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superset With Next"
+        },
         "dry_run": {
           "default": true,
           "title": "Dry Run",
@@ -1840,6 +1869,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -1849,7 +1882,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -2095,6 +2129,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2103,7 +2141,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -2452,6 +2491,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2461,7 +2504,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -2707,6 +2751,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -2715,7 +2763,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3041,6 +3090,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3050,7 +3103,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -3296,6 +3350,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3304,7 +3362,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -3675,6 +3734,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3684,7 +3747,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -3930,6 +3994,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -3938,7 +4006,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -4199,7 +4268,7 @@
   },
   {
     "name": "smartgym_update_exercise",
-    "description": "Change an exercise's rest time, note (\"\" clears) or template sets.\n\n`sets` is the FULL planned list [{reps, weight_kg}] — sets beyond it are removed,\nextra ones added.",
+    "description": "Change an exercise's rest time, note (\"\" clears), template sets or superset with the\nexercise after it.\n\n`sets` is the FULL planned list [{reps, weight_kg}] — sets beyond it are removed,\nextra ones added.",
     "inputSchema": {
       "type": "object",
       "$defs": {
@@ -4274,6 +4343,19 @@
           "default": null,
           "title": "Sets"
         },
+        "superset_with_next": {
+          "anyOf": [
+            {
+              "description": "true = do this exercise in a superset with the one after it in the section, false = don't",
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Superset With Next"
+        },
         "dry_run": {
           "default": true,
           "title": "Dry Run",
@@ -4331,6 +4413,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -4340,7 +4426,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -4586,6 +4673,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -4594,7 +4685,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"
@@ -4855,7 +4947,7 @@
   },
   {
     "name": "smartgym_apply_routine",
-    "description": "Rewrite a routine in one go (e.g. \"week 2 of FB-A\").\n\nEach section you pass is the complete ordered list for that section: existing\nexercises by exercise_id (optionally with new rest/note/sets), new ones by catalog\nname (built-in or custom). An existing exercise listed under another section moves\nthere; one you leave out of a passed section is removed. Omitted sections stay as they\nare.",
+    "description": "Rewrite a routine in one go (e.g. \"week 2 of FB-A\").\n\nEach section you pass is the complete ordered list for that section: existing\nexercises by exercise_id (optionally with new rest/note/sets/superset), new ones by catalog\nname (built-in or custom). An existing exercise listed under another section moves\nthere; one you leave out of a passed section is removed. Omitted sections stay as they\nare.",
     "inputSchema": {
       "type": "object",
       "$defs": {
@@ -4928,6 +5020,19 @@
               "default": null,
               "description": "Omitted = kept (existing exercise) or one default set (new exercise)",
               "title": "Sets"
+            },
+            "superset_with_next": {
+              "anyOf": [
+                {
+                  "description": "true = do this exercise in a superset with the one after it in the section, false = don't",
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Superset With Next"
             }
           },
           "title": "DesiredExercise",
@@ -5125,6 +5230,10 @@
               },
               "title": "Sets",
               "type": "array"
+            },
+            "superset_with_next": {
+              "title": "Superset With Next",
+              "type": "boolean"
             }
           },
           "required": [
@@ -5134,7 +5243,8 @@
             "position",
             "rest_seconds",
             "note",
-            "sets"
+            "sets",
+            "superset_with_next"
           ],
           "title": "AddedExercise",
           "type": "object"
@@ -5380,6 +5490,10 @@
             "superset_with_next": {
               "title": "Superset With Next",
               "type": "boolean"
+            },
+            "hiit": {
+              "title": "Hiit",
+              "type": "boolean"
             }
           },
           "required": [
@@ -5388,7 +5502,8 @@
             "rest_seconds",
             "note",
             "sets",
-            "superset_with_next"
+            "superset_with_next",
+            "hiit"
           ],
           "title": "ExerciseView",
           "type": "object"

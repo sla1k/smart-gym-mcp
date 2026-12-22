@@ -181,6 +181,7 @@ def routine_exercise(
     note: str | None = None,
     template_sets: Iterable[TemplateSet] = (),
     superset_with_next: bool = False,
+    hiit: bool = False,
 ) -> RoutineExercise:
     """An active routine exercise with no logged sets."""
     return RoutineExercise(
@@ -192,6 +193,7 @@ def routine_exercise(
         rest_seconds=rest_seconds,
         note=note,
         superset_with_next=superset_with_next,
+        hiit=hiit,
         removed=False,
         template_sets=list(template_sets),
         logged_sets=[],

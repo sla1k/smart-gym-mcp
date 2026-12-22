@@ -184,6 +184,19 @@ def test_server_losing_a_superset_is_a_verify_error(tmp_path: Path) -> None:
         _service(client, tmp_path).edit("ZZ-Svc", lambda _r: desired, dry_run=False)
 
 
+def test_server_losing_hiit_on_an_unlink_is_a_verify_error(tmp_path: Path) -> None:
+    circuit = _raw_routine(
+        WARM, {**CHEST, "mode": "3"}, _raw_ex(12, 207, 0, 2, [(120, 10, 0)])
+    )
+    after = copy.deepcopy(circuit)
+    after["exercises"][1]["mode"] = "0"
+    client = account_client({HISTORY: _account(circuit), SINGLE: _single(circuit, after)})
+    unlink = DesiredExercise(exercise_id=11, superset_with_next=False)
+    desired = DesiredRoutine(main=[unlink, DesiredExercise(exercise_id=12)])
+    with pytest.raises(WriteVerifyError, match="hiit: expected True, got False"):
+        _service(client, tmp_path).edit("ZZ-Svc", lambda _r: desired, dry_run=False)
+
+
 def test_failure_after_first_request_keeps_class_and_reports_progress(tmp_path: Path) -> None:
     client = account_client(
         {HISTORY: _account(BEFORE), SINGLE: _single(BEFORE)},
@@ -435,6 +448,17 @@ def test_create_sends_sections_and_verifies(tmp_path: Path) -> None:
     assert path == "routine/add/" and payload["number"] == 6
     assert [e["listGroup"] for e in payload["exercises"]] == [1, 0]
     assert [(c.identifier, c.name) for c in result.created] == [(3000009, "ZZ-New")]
+
+
+def test_create_rejects_a_superset_with_nothing_after_it(tmp_path: Path) -> None:
+    client = account_client({HISTORY: _account(BEFORE)})
+    linked = ExerciseSpec(exercise="Plank", superset_with_next=True)
+    spec = RoutineSpec(
+        name="ZZ-New", goal="G", warmup=[linked], exercises=[ExerciseSpec(exercise="Plank")]
+    )
+    with pytest.raises(DiffError, match="ZZ-New / warmup: 'Plank' is last in warmup"):
+        _service(client, tmp_path).create([spec], dry_run=False)
+    assert client.sent == []
 
 
 def _created_with_days(server_days: str) -> dict[str, Any]:

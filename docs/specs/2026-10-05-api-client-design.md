@@ -165,7 +165,7 @@ neither the model nor the catalog. The architecture invariants are in DESIGN.md.
 | `api/reads.py` | read endpoints → raw JSON |
 
 An edit is one `ChangeSet` per call, sent as at most two requests in this order:
-`routine/update/` (routine fields, rest, section moves, added and removed exercises, and
+`routine/update/` (routine fields, rest, supersets, section moves, added and removed exercises, and
 `exercisesOrder` whenever `idx` must be renumbered) and `routine/updateExercise/` (exercise
 notes and template sets).
 
@@ -188,12 +188,12 @@ Write:
 |---|---|
 | `smartgym_create_program(routines[])` — each routine: `goal` (required, §4), `warmup?`, `exercises` (main), `cooldown?` | `routine/add/` (new hashes; fuzzy matching, all-or-nothing validation) |
 | `smartgym_update_routine(routine, name?, days?, goal?, note?)` — `goal` can't be cleared (§4) | `routine/update/` |
-| `smartgym_add_exercise(routine, exercise, section="main", position?, rest_seconds?, note?, sets?)` — `position` within the section | `routine/update/` |
+| `smartgym_add_exercise(routine, exercise, section="main", position?, rest_seconds?, note?, sets?, superset_with_next?)` — `position` within the section | `routine/update/` |
 | `smartgym_move_exercise(exercise_id, section, position?)` — `position` within the target section, default last | `routine/update/` (§10.3) |
 | `smartgym_remove_exercise(exercise_id)` | `routine/update/` |
 | `smartgym_reorder_routine(routine, warmup?, main?, cooldown?)` — each a list of exercise ids that must equal that section's current members (reorder only; moving = `move_exercise`) | `routine/update/` |
-| `smartgym_update_exercise(exercise_id, rest_seconds?, note?, sets?)` — `sets` = full template list `[{reps, weight_kg}]` | `routine/update/` (rest) and `routine/updateExercise/` (note, template sets) |
-| `smartgym_apply_routine(routine, name?, days?, goal?, note?, warmup?, main?, cooldown?)` — three ordered lists (existing by id, new by name) with rest / note / sets | `routine/update/` + `routine/updateExercise/` (§5) |
+| `smartgym_update_exercise(exercise_id, rest_seconds?, note?, sets?, superset_with_next?)` — `sets` = full template list `[{reps, weight_kg}]` | `routine/update/` (rest, superset §12) and `routine/updateExercise/` (note, template sets) |
+| `smartgym_apply_routine(routine, name?, days?, goal?, note?, warmup?, main?, cooldown?)` — three ordered lists (existing by id, new by name) with rest / note / sets / superset | `routine/update/` + `routine/updateExercise/` (§5) |
 | `smartgym_archive_routines(routines[])` / `smartgym_unarchive_routine(routine)` | `routine/archive/` / `routine/unarchive/` |
 
 ## 7. Safety and errors
@@ -378,10 +378,26 @@ after a linked one silently makes a different superset.
 
 The app has no rest between the members of a superset; an optional rest goes on the last one.
 
-Not captured: the app removing the exercise after a linked one, and a link on the last exercise
-of a section.
+A link on the last exercise of a section joins the first exercise of the next one: on `ZZ-SS2`
+(2026-12-21) the Mac app labelled the warm-up exercise "Superset, 1 of 2 exercises" and the
+first main one "2 of 2", though its routine list draws only half a connector. The tools keep
+such a link but don't add one.
 
-Model: `RoutineExercise.superset_with_next`, parsed from `mode` (an unknown value →
-`ApiPayloadError`), shown by `smartgym_get_routine` and part of the post-write verification.
-`diff_routine` rejects an edit after which something else follows a linked exercise, naming
-both; moving or removing the linked run as a whole is fine.
+Not captured: the app removing the exercise after a linked one.
+
+Model: `RoutineExercise.superset_with_next` and `.hiit`, parsed from `mode` (an unknown value →
+`ApiPayloadError`). The tools show and take the link as `superset_with_next`; HIIT is only
+preserved. The post-write verification covers both.
+
+`diff_routine` rejects:
+- an edit after which something else follows a linked exercise, also across sections, unless
+  the call sets `superset_with_next` for that exercise (kept with a new partner = a warning
+  in the plan). Moving the linked run as a whole is fine, and so is
+  removing its first exercise;
+- a new link on the last exercise of a section (create too).
+
+Live pass 2026-12-21 on `ZZ-SS`, each write "Applied … verified" on the server: link, unlink a
+circuit (stayed HIIT), unlink + remove + reorder in one `smartgym_apply_routine`, add an
+exercise linked to the next one, rest on the last member; the iPhone showed the result.
+Removing and moving a superset's partner were refused. Creating a routine with a superset was
+not run live, only checked against the capture.
